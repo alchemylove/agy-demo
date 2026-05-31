@@ -1,0 +1,9 @@
+# Antigravity CLI & Gemini System Files
+.antigravitycli/
+.gemini/
+.cursor/
+
+# OS Files
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>エレメンタル・アルケミスト | 神秘のエレメントマージパズル</title>
+    <meta name="description" content="火、水、土、風の4つの基本元素から始まり、32種類の神秘的な物質を発見していく、美しいネオンテーマのマージパズルゲーム。">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <!-- パーティクル描画用最背面キャンバス -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- ヘッダーエリア -->
+        <header class="game-header">
+            <div class="logo-area">
+                <h1 class="game-title">ELEMENTAL ALCHEMIST</h1>
+                <p class="game-subtitle">〜 元素融合の試練 〜</p>
+            </div>
+            
+            <div class="stats-controls">
+                <div class="progress-container">
+                    <span class="progress-label">発見したエレメント:</span>
+                    <span class="progress-value" id="progress-text">4 / 32</span>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progress-bar"></div>
+                    </div>
+                </div>
+                
+                <div class="control-buttons">
+                    <button id="sound-btn" class="icon-btn" title="ミュート/音量" aria-label="音量切り替え">
+                        <svg class="icon sound-icon" viewBox="0 0 24 24" width="24" height="24">
+                            <path fill="currentColor" d="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.85 14,18.71V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.77 16.5,12M3,9V15H7L12,20V4L7,9H3Z" />
+                        </svg>
+                    </button>
+                    <button id="reset-btn" class="icon-btn" title="進行状況をリセット" aria-label="リセット">
+                        <svg class="icon reset-icon" viewBox="0 0 24 24" width="24" height="24">
+                            <path fill="currentColor" d="M17.65,6.35C16.2,4.9 14.21,4 12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C15.73,20 18.84,17.45 19.73,14H17.65C16.83,16.33 14.61,18 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6C13.66,6 15.14,6.69 16.22,7.78L13,11H20V4L17.65,6.35Z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- メインゲームエリア -->
+        <main class="game-layout">
+            <!-- 錬金術の作業台 (Workspace) -->
+            <section class="workspace-section" id="workspace">
+                <div class="workspace-hint">
+                    <p>💡 エレメントをここにドラッグし、重ね合わせることで新たな元素を創造します。</p>
+                </div>
+                <div class="workspace-clear-area">
+                    <button id="clear-workspace-btn" class="text-btn">作業台をクリア 🧹</button>
+                </div>
+            </section>
+
+            <!-- エレメント図鑑 (Library) -->
+            <section class="library-section">
+                <h2 class="section-title">エレメント図鑑</h2>
+                <div class="library-tabs">
+                    <button class="tab-btn active" data-category="all">すべて</button>
+                    <button class="tab-btn" data-category="basic">基本元素</button>
+                    <button class="tab-btn" data-category="nature">自然・生命</button>
+                    <button class="tab-btn" data-category="tech">科学・文明</button>
+                </div>
+                <div class="library-grid" id="library-grid">
+                    <!-- エレメントはJavaScriptから動的に生成されます -->
+                </div>
+            </section>
+        </main>
+
+        <!-- フッター情報 -->
+        <footer class="game-footer">
+            <p>&copy; 2026 Elemental Alchemist. Designed for Premium Play.</p>
+        </footer>
+    </div>
+
+    <!-- 新エレメント発見時の神秘的モーダル -->
+    <div class="modal-overlay" id="discovery-modal">
+        <div class="modal-content">
+            <div class="sparkles-container"></div>
+            <h3 class="modal-subtitle">新たな元素の創造に成功！</h3>
+            <div class="discovery-card-wrapper">
+                <div class="discovery-card" id="discovery-card">
+                    <!-- 発見したエレメント -->
+                </div>
+            </div>
+            <h4 class="discovery-name" id="discovery-name">エレメント名</h4>
+            <p class="discovery-desc" id="discovery-desc">エレメントの説明がここに入ります。</p>
+            <button id="close-modal-btn" class="modal-close-btn">神秘を受け入れる</button>
+        </div>
+    </div>
+
+    <!-- リセット確認ダイアログ -->
+    <div class="modal-overlay" id="reset-confirm-modal">
+        <div class="modal-content confirmation-content">
+            <h3>進行状況をリセットしますか？</h3>
+            <p>これまでに発見したすべてのエレメント（進捗）が失われ、初期の4元素に戻ります。この操作は取り消せません。</p>
+            <div class="modal-actions">
+                <button id="confirm-reset-btn" class="danger-btn">リセットする</button>
+                <button id="cancel-reset-btn" class="modal-close-btn">キャンセル</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

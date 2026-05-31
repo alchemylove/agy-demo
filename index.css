@@ -1,0 +1,696 @@
+/* --- デザインシステム & 変数 --- */
+:root {
+    --bg-primary: radial-gradient(circle at center, #161026 0%, #0a0714 100%);
+    --bg-card: rgba(18, 14, 30, 0.7);
+    --bg-workspace: rgba(10, 8, 18, 0.5);
+    --border-color: rgba(147, 112, 219, 0.2);
+    --border-glow: rgba(147, 112, 219, 0.4);
+    
+    --text-primary: #e0d7f5;
+    --text-secondary: #a295c4;
+    --text-glow: 0 0 8px rgba(224, 215, 245, 0.5);
+    
+    /* 属性カラー */
+    --color-fire: #ff4d4d;
+    --color-water: #3399ff;
+    --color-earth: #2ecc71;
+    --color-air: #f1c40f;
+    --color-steam: #a582ff;
+    --color-lava: #ff7f27;
+    --color-smoke: #7f8c8d;
+    --color-mud: #8e7a5c;
+    --color-rain: #4fc3f7;
+    --color-dust: #bcaaa4;
+    --color-stone: #90a4ae;
+    --color-sand: #ffe082;
+    --color-metal: #cfd8dc;
+    --color-glass: #b2ebf2;
+    --color-plant: #81c784;
+    --color-tree: #388e3c;
+    --color-charcoal: #37474f;
+    --color-swamp: #4d5645;
+    --color-life: #ff80ab;
+    --color-human: #ffab91;
+    --color-fish: #4db6ac;
+    --color-bird: #80deea;
+    --color-tool: #d7ccc8;
+    --color-wood: #a1887f;
+    --color-paper: #eceff1;
+    --color-house: #ff8a65;
+    --color-gunpowder: #78909c;
+    --color-electricity: #ffff00;
+    --color-computer: #00e5ff;
+    --color-internet: #ff007f;
+    --color-space: #3f51b5;
+    --color-ai: #d500f9;
+    
+    --font-fancy: 'Cinzel', serif;
+    --font-sans: 'Outfit', sans-serif;
+    
+    --transition-smooth: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* --- グローバル設定 --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+body {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: url('alchemy_bg.png') no-repeat center center;
+    background-size: cover;
+    opacity: 0.12;
+    z-index: -1;
+    pointer-events: none;
+    filter: blur(2px);
+}
+
+/* 最背面パーティクルCanvas */
+#particle-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* --- アプリケーション構造 --- */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+    max-width: 1600px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* --- ヘッダー --- */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    background: var(--bg-card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(147, 112, 219, 0.1);
+    margin-bottom: 20px;
+}
+
+.logo-area {
+    display: flex;
+    flex-direction: column;
+}
+
+.game-title {
+    font-family: var(--font-fancy);
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    background: linear-gradient(45deg, #a295c4, #e0d7f5, #a582ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: var(--text-glow);
+}
+
+.game-subtitle {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    letter-spacing: 3px;
+    margin-top: 4px;
+    text-transform: uppercase;
+}
+
+.stats-controls {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.progress-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 200px;
+}
+
+.progress-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.progress-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    font-family: var(--font-fancy);
+    text-shadow: 0 0 10px rgba(165, 130, 255, 0.5);
+}
+
+.progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.progress-bar-fill {
+    height: 100%;
+    width: 12.5%; /* 初期は 4/32 */
+    background: linear-gradient(90deg, #9370db, #00e5ff);
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.control-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.icon-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+}
+
+.icon-btn:hover {
+    background: rgba(147, 112, 219, 0.2);
+    border-color: var(--border-glow);
+    box-shadow: 0 0 15px rgba(147, 112, 219, 0.3);
+    transform: translateY(-2px);
+}
+
+.icon-btn:active {
+    transform: translateY(0);
+}
+
+.icon {
+    transition: transform 0.3s ease;
+}
+
+.icon-btn:hover .reset-icon {
+    transform: rotate(-180deg);
+}
+
+/* --- ゲームレイアウト --- */
+.game-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 20px;
+    flex: 1;
+    min-height: 0; /* スクロール領域の固定に必要 */
+}
+
+/* --- 錬金術の作業台 (Workspace) --- */
+.workspace-section {
+    background: var(--bg-workspace);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+    min-height: 550px;
+}
+
+.workspace-hint {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 8, 18, 0.8);
+    border: 1px solid rgba(147, 112, 219, 0.3);
+    padding: 10px 20px;
+    border-radius: 30px;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    pointer-events: none;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.workspace-clear-area {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 10;
+}
+
+.text-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: var(--transition-smooth);
+    font-size: 0.85rem;
+}
+
+.text-btn:hover {
+    background: rgba(255, 77, 77, 0.15);
+    border-color: rgba(255, 77, 77, 0.4);
+    color: #ff4d4d;
+    box-shadow: 0 0 10px rgba(255, 77, 77, 0.2);
+}
+
+/* --- エレメント図鑑 (Library) --- */
+.library-section {
+    background: var(--bg-card);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 180px);
+    min-height: 550px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+
+.section-title {
+    font-family: var(--font-fancy);
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    text-align: center;
+    border-bottom: 1px solid rgba(147, 112, 219, 0.2);
+    padding-bottom: 10px;
+}
+
+.library-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-bottom: 15px;
+}
+
+.tab-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 8px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    transition: var(--transition-smooth);
+    text-align: center;
+}
+
+.tab-btn:hover {
+    background: rgba(147, 112, 219, 0.15);
+    color: var(--text-primary);
+}
+
+.tab-btn.active {
+    background: rgba(147, 112, 219, 0.3);
+    border-color: var(--border-glow);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 10px rgba(147, 112, 219, 0.2);
+}
+
+.library-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 5px;
+}
+
+/* スクロールバーのカスタマイズ */
+.library-grid::-webkit-scrollbar {
+    width: 6px;
+}
+
+.library-grid::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 3px;
+}
+
+.library-grid::-webkit-scrollbar-thumb {
+    background: rgba(147, 112, 219, 0.3);
+    border-radius: 3px;
+}
+
+.library-grid::-webkit-scrollbar-thumb:hover {
+    background: rgba(147, 112, 219, 0.5);
+}
+
+/* --- エレメントカードの共通設計 --- */
+.element-card {
+    aspect-ratio: 1;
+    background: rgba(18, 14, 30, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: grab;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    position: relative;
+    padding: 8px;
+    text-align: center;
+    gap: 6px;
+}
+
+.element-card.in-library:hover {
+    transform: scale(1.05);
+    z-index: 2;
+}
+
+.element-card.in-workspace {
+    position: absolute;
+    width: 90px;
+    height: 90px;
+    z-index: 100;
+    cursor: move;
+}
+
+.element-card.in-workspace:active {
+    cursor: grabbing;
+}
+
+.element-icon {
+    font-size: 1.8rem;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.3));
+    transition: transform 0.3s ease;
+}
+
+.element-card:hover .element-icon {
+    transform: scale(1.15) rotate(5deg);
+}
+
+.element-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* 未発見エレメント */
+.element-card.locked {
+    background: rgba(5, 4, 10, 0.4);
+    border-color: rgba(255, 255, 255, 0.02);
+    cursor: default;
+    pointer-events: none;
+}
+
+.element-card.locked .element-icon {
+    filter: grayscale(1) opacity(0.2);
+}
+
+.element-card.locked .element-name {
+    color: rgba(255, 255, 255, 0.15);
+}
+
+.lock-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255, 255, 255, 0.25);
+}
+
+/* ドラッグ中の表現 */
+.element-card.dragging {
+    opacity: 0.5;
+    transform: scale(0.95);
+}
+
+/* エレメントごとのカラー適用 (カスタム変数で定義) */
+.element-card:not(.locked)[data-element-id="1"]  { border-color: var(--color-fire); box-shadow: 0 0 10px rgba(255, 77, 77, 0.15); }
+.element-card:not(.locked)[data-element-id="2"]  { border-color: var(--color-water); box-shadow: 0 0 10px rgba(51, 153, 255, 0.15); }
+.element-card:not(.locked)[data-element-id="3"]  { border-color: var(--color-earth); box-shadow: 0 0 10px rgba(46, 204, 113, 0.15); }
+.element-card:not(.locked)[data-element-id="4"]  { border-color: var(--color-air); box-shadow: 0 0 10px rgba(241, 196, 15, 0.15); }
+
+/* ホバー時のネオン爆発 */
+.element-card:not(.locked):hover {
+    box-shadow: 0 0 20px var(--glow-color, rgba(147, 112, 219, 0.4));
+    border-color: var(--glow-color, rgba(147, 112, 219, 0.8));
+}
+
+/* --- フッター --- */
+.game-footer {
+    text-align: center;
+    padding: 15px 0 0 0;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+}
+
+/* --- モーダル (神秘的な新エレメント発見モーダル) --- */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(5, 3, 10, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-content {
+    background: rgba(18, 14, 30, 0.9);
+    border: 1px solid var(--border-glow);
+    border-radius: 24px;
+    padding: 40px;
+    width: 90%;
+    max-width: 480px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(147, 112, 219, 0.3);
+    position: relative;
+    transform: scale(0.85) translateY(20px);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    overflow: hidden;
+}
+
+.modal-overlay.active .modal-content {
+    transform: scale(1) translateY(0);
+}
+
+.modal-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    letter-spacing: 2px;
+    margin-bottom: 25px;
+    text-transform: uppercase;
+}
+
+.discovery-card-wrapper {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+
+.discovery-card {
+    width: 140px;
+    height: 140px;
+    background: rgba(30, 22, 50, 0.7);
+    border-radius: 20px;
+    border: 2px solid var(--glow-color, #9370db);
+    box-shadow: 0 0 30px var(--glow-color, rgba(147, 112, 219, 0.4));
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    animation: pulseGlow 2s infinite ease-in-out;
+}
+
+.discovery-card .element-icon {
+    font-size: 3.5rem;
+}
+
+.discovery-card .element-name {
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+}
+
+.discovery-name {
+    font-family: var(--font-fancy);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.discovery-desc {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 30px;
+    padding: 0 20px;
+}
+
+.modal-close-btn, .danger-btn {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    padding: 12px 30px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: var(--transition-smooth);
+    border: none;
+    font-size: 0.95rem;
+}
+
+.modal-close-btn {
+    background: linear-gradient(135deg, #7b2cbf, #9d4edd);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(123, 44, 191, 0.4);
+}
+
+.modal-close-btn:hover {
+    box-shadow: 0 6px 20px rgba(123, 44, 191, 0.6), 0 0 10px rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.danger-btn {
+    background: linear-gradient(135deg, #d90429, #ef233c);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(217, 4, 41, 0.4);
+}
+
+.danger-btn:hover {
+    box-shadow: 0 6px 20px rgba(217, 4, 41, 0.6);
+    transform: translateY(-2px);
+}
+
+/* 確認画面モーダル */
+.confirmation-content h3 {
+    font-family: var(--font-fancy);
+    margin-bottom: 15px;
+    color: #ef233c;
+}
+
+.confirmation-content p {
+    color: var(--text-secondary);
+    margin-bottom: 25px;
+    line-height: 1.5;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+/* --- アニメーション効果 --- */
+@keyframes pulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 25px var(--glow-color, rgba(147, 112, 219, 0.4));
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 45px var(--glow-color, rgba(147, 112, 219, 0.7));
+        transform: scale(1.03);
+    }
+}
+
+/* パーティクルが飛び散るコンテナ用 */
+.sparkles-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* --- モバイル対応 / レスポンシブ --- */
+@media (max-width: 900px) {
+    .game-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+    
+    .library-section {
+        height: 500px;
+    }
+    
+    .game-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .logo-area {
+        align-items: center;
+    }
+    
+    .stats-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
+@media (max-width: 480px) {
+    .game-title {
+        font-size: 1.8rem;
+    }
+    
+    .library-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    
+    .stats-controls {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .progress-container {
+        width: 100%;
+    }
+}
